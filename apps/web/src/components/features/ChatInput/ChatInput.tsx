@@ -29,7 +29,7 @@ import { MobileComposerActions } from "./MobileComposerActions"
 import { VoiceNoteButton } from "./VoiceNoteButton"
 import { VoiceComposer } from "./VoiceComposer"
 import { useVoiceRecording } from "./useVoiceRecording"
-import { canRecordVoice } from "./recordingFormat"
+import { canRecordVoice, showMobileVoiceButton } from "./recordingFormat"
 import { loadDraft, saveDraft } from "./draft"
 import { useTypingEmitter } from "@stores/typing/useTypingEmitter"
 import { TypingIndicator } from "./TypingIndicator"
@@ -477,7 +477,7 @@ const ChatInput = forwardRef<HTMLFormElement, ChatInputProps>(({ channelID, isDi
                             <>
                             {recording && (
                                 <div className="border-t border-outline-gray-2 bg-surface-base">
-                                    <VoiceComposer ref={voice.composerRef} layout="row" onSend={voice.send} onClose={voice.close} />
+                                    <VoiceComposer layout="row" onSend={voice.send} onClose={voice.close} />
                                 </div>
                             )}
                             {/*
@@ -501,9 +501,9 @@ const ChatInput = forwardRef<HTMLFormElement, ChatInputProps>(({ channelID, isDi
                                     <EditorContent editor={editor} />
                                 </div>
                                 <div className="flex items-center justify-center h-10 ms-1.5">
-                                    {/* Slack-style: an idle, empty composer offers voice; focusing it offers Send. */}
-                                    {canRecordVoice() && !keyboardOpen && nothingToSend ? (
-                                        <VoiceNoteButton onRecord={voice.start} onHold={voice.startHold} size="lg" variant="solid" />
+                                    {/* An idle empty composer offers voice; focusing it offers Send. A reply focuses the field, so the mic stays until there is text. */}
+                                    {showMobileVoiceButton(canRecordVoice(), keyboardOpen, nothingToSend, !!replyTo) ? (
+                                        <VoiceNoteButton onRecord={voice.start} size="lg" variant="solid" />
                                     ) : (
                                         <SendButton
                                             onSend={handleSend}

@@ -1,4 +1,4 @@
-import { useCallback, useContext, useRef, useState } from "react"
+import { useCallback, useContext, useState } from "react"
 import type { Editor } from "@tiptap/react"
 import { FrappeContext, type FrappeConfig } from "frappe-react-sdk"
 import { useAtom } from "jotai"
@@ -12,9 +12,9 @@ import { voicePlaybackStore } from "@stores/voicePlayback/store"
 import { replyToMessageAtom } from "@utils/channelAtoms"
 import { hapticTick } from "@utils/haptics"
 import { buildReplySnapshot } from "@utils/replySnapshot"
-import type { VoiceComposerHandle, VoiceSendOptions } from "./VoiceComposer"
+import type { VoiceSendOptions } from "./VoiceComposer"
 
-/** The composer's side of a voice note: opening the recorder (tap or hold), closing it, sending the note. */
+/** The composer's side of a voice note: opening the recorder, closing it, sending the note. */
 export const useVoiceRecording = ({ channelID, editor, quietSendMode, stopTyping, covered }: {
     channelID: string
     editor: Editor | null
@@ -30,7 +30,6 @@ export const useVoiceRecording = ({ channelID, editor, quietSendMode, stopTyping
     const [recording, setRecording] = useState(false)
     // Covered mid-recording: unmounting the recorder discards the take and releases the mic.
     if (covered && recording) setRecording(false)
-    const composerRef = useRef<VoiceComposerHandle>(null)
     // Desktop: where the recorder renders the composer's Send button while it's up.
     const [sendSlot, setSendSlot] = useState<HTMLElement | null>(null)
 
@@ -39,22 +38,9 @@ export const useVoiceRecording = ({ channelID, editor, quietSendMode, stopTyping
         unlockAudioContext()
         // The mic would record a voice note that's playing.
         voicePlaybackStore.pause()
-        // Tap, hold or the sheet alike; before the mic opens, since iOS mutes haptics while recording.
+        // Before the mic opens: iOS mutes haptics while recording.
         if (isMobile) hapticTick()
         setRecording(true)
-    }
-
-    // Mobile hold: records until the finger lifts. Listened on window, since the mic hides once recording starts.
-    const startHold = () => {
-        start()
-        const lifted = new AbortController()
-        const release = () => {
-            lifted.abort()
-            // Lifted before the recorder mounted: too short to be a hold, so it records like a tap.
-            composerRef.current?.release()
-        }
-        // Touch events, not pointercancel: iOS can cancel the pointer of an element that hides mid-press.
-        for (const type of ["touchend", "touchcancel", "pointerup"]) window.addEventListener(type, release, { signal: lifted.signal })
     }
 
     const close = () => {
@@ -79,5 +65,5 @@ export const useVoiceRecording = ({ channelID, editor, quietSendMode, stopTyping
         stopTyping()
     }, [call, channelID, currentUser, replyTo, setReplyTo, quietSendMode, stopTyping])
 
-    return { recording, start, startHold, close, send, composerRef, sendSlot, setSendSlot }
+    return { recording, start, close, send, sendSlot, setSendSlot }
 }

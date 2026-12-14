@@ -5,7 +5,6 @@ import { Button } from "@components/ui/button"
 import { Spinner } from "@components/ui/spinner"
 import _ from "@lib/translate"
 import type { BootStatus } from "./appBoot"
-import { switchSite } from "./session"
 
 type Shown = Exclude<BootStatus, "ok" | "unauthorized"> | "connecting"
 
@@ -39,7 +38,6 @@ export const BootErrorScreen = ({ status, host }: { status: Shown; host: string 
                 </Alert>
                 <div className="flex gap-2">
                     {status !== "connecting" && <Button variant="solid" className="flex-1" onClick={() => { window.location.replace("/") }}>{_("Retry")}</Button>}
-                    <Button variant="outline" className="flex-1" onClick={() => { switchSite() }}>{_("Switch site")}</Button>
                 </div>
             </div>
         </main>

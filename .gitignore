@@ -13,6 +13,12 @@ raven/public/node_modules
 raven/www/raven.html
 *.env
 
+# Android release signing. The live copies live under apps/native/android/keystore/.
+*.jks
+*.keystore
+*signing.txt
+keystore.properties
+
 
 apps/web/.env.local
 # Store screenshots and the demo site seed: local tooling, not part of the app

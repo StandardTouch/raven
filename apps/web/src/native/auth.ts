@@ -1,7 +1,7 @@
 import { codeChallengeS256, randomString } from "./pkce"
 import { ravenShell } from "./shell"
 
-export const REDIRECT_SCHEME = "raven.thecommit.company"
+export const REDIRECT_SCHEME = "com.raven.stouch"
 // Host segment is required: Foundation parses "scheme:?code=…" with a nil query.
 export const REDIRECT_URL = `${REDIRECT_SCHEME}://oauth`
 const SCOPE = "all openid"

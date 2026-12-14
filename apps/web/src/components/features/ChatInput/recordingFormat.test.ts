@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { getAttachmentKind } from "@utils/attachmentPreview"
-import { RECORDING_FORMATS, micErrorKind, pickRecordingFormat, voiceNoteFileName } from "./recordingFormat"
+import { RECORDING_FORMATS, micErrorKind, pickRecordingFormat, showMobileVoiceButton, voiceCaptureAvailable, voiceNoteFileName } from "./recordingFormat"
 
 describe("pickRecordingFormat", () => {
     it("prefers AAC mp4, then any mp4, then ogg, then webm", () => {
@@ -18,6 +18,30 @@ describe("pickRecordingFormat", () => {
         for (const format of RECORDING_FORMATS) {
             expect(getAttachmentKind(`/files/x.${format.extension}`)).toBe("audio")
         }
+    })
+})
+
+describe("voiceCaptureAvailable", () => {
+    it("offers the mic in the native app even when the WebView has no MediaRecorder", () => {
+        expect(voiceCaptureAvailable(true, false)).toBe(true)
+        expect(voiceCaptureAvailable(false, true)).toBe(true)
+        expect(voiceCaptureAvailable(false, false)).toBe(false)
+    })
+})
+
+describe("showMobileVoiceButton", () => {
+    it("keeps the mic while a reply has opened the keyboard and the field is empty", () => {
+        expect(showMobileVoiceButton(true, true, true, true)).toBe(true)
+    })
+
+    it("swaps the mic for Send once the reply has text, or when the field is focused with no reply", () => {
+        expect(showMobileVoiceButton(true, true, false, true)).toBe(false)
+        expect(showMobileVoiceButton(true, true, true, false)).toBe(false)
+    })
+
+    it("shows the mic on an idle empty composer", () => {
+        expect(showMobileVoiceButton(true, false, true, false)).toBe(true)
+        expect(showMobileVoiceButton(false, false, true, true)).toBe(false)
     })
 })
 

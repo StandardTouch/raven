@@ -10,6 +10,7 @@ import {
     type RecordingFormat,
 } from "./recordingFormat"
 import { TICK_MS, createRecordingMeter } from "./recordingMeterStore"
+import type { NativeCapture } from "../../../native/voice"
 
 export type RecordingEnd = "stopped" | "limit" | "interrupted"
 export type VoiceRecorderStatus = "idle" | "requesting" | "recording"
@@ -68,6 +69,9 @@ export const useVoiceRecorder = (onFinish: (file: File | null, reason: Recording
     const [status, setStatus] = useState<VoiceRecorderStatus>("idle")
     const [meter] = useState(() => createRecordingMeter(LEVEL_SAMPLES))
     const sessionRef = useRef<Session | null>(null)
+    const nativeRef = useRef<NativeCapture | null>(null)
+    const nativeTimerRef = useRef(0)
+    const nativeStartedRef = useRef(0)
     const claimRef = useRef<Claim | null>(null)
     // Bumped on stop/cancel/unmount so a late getUserMedia resolve knows it's stale.
     const generationRef = useRef(0)
@@ -81,12 +85,22 @@ export const useVoiceRecorder = (onFinish: (file: File | null, reason: Recording
         claimRef.current = null
     }
 
+    const dropNative = () => {
+        window.clearInterval(nativeTimerRef.current)
+        nativeTimerRef.current = 0
+        const capture = nativeRef.current
+        nativeRef.current = null
+        return capture
+    }
+
     const cancel = () => {
         generationRef.current++
         unclaim()
+        const capture = dropNative()
         const session = sessionRef.current
         sessionRef.current = null
         setStatus("idle")
+        if (capture) void capture.cancel()
         if (!session) return
         session.recorder.onstop = null
         if (session.recorder.state !== "inactive") session.recorder.stop()
@@ -106,7 +120,26 @@ export const useVoiceRecorder = (onFinish: (file: File | null, reason: Recording
         claimRef.current = own
     }
 
+    const finishNative = (reason: RecordingEnd) => {
+        const capture = dropNative()
+        if (!capture) return
+        const length = Date.now() - (nativeStartedRef.current ?? Date.now())
+        generationRef.current++
+        unclaim()
+        const generation = generationRef.current
+        void capture.stop().then((file) => {
+            setStatus("idle")
+            if (generation !== generationRef.current) return
+            if (!file || length < MIN_RECORDING_MS) return onFinishRef.current(null, reason)
+            onFinishRef.current(file, reason)
+        }).catch(() => {
+            setStatus("idle")
+            if (generation === generationRef.current) onFinishRef.current(null, reason)
+        })
+    }
+
     const finish = (reason: RecordingEnd) => {
+        if (nativeRef.current) return finishNative(reason)
         const session = sessionRef.current
         if (!session) return
         sessionRef.current = null
@@ -130,7 +163,40 @@ export const useVoiceRecorder = (onFinish: (file: File | null, reason: Recording
         session.recorder.stop()
     }
 
+    const startNative = async (voice: typeof import("../../../native/voice")): Promise<MicErrorKind | null> => {
+        claim()
+        const generation = ++generationRef.current
+        setStatus("requesting")
+        let capture: NativeCapture
+        try {
+            capture = await voice.openNativeCapture()
+        } catch (error) {
+            if (generation !== generationRef.current) return null
+            unclaim()
+            setStatus("idle")
+            return voice.nativeMicError(error)
+        }
+        // Cancelled, pre-empted or unmounted while the permission prompt was open.
+        if (generation !== generationRef.current) {
+            void capture.cancel()
+            return null
+        }
+        nativeRef.current = capture
+        nativeStartedRef.current = Date.now()
+        nativeTimerRef.current = window.setInterval(() => {
+            const ms = Date.now() - nativeStartedRef.current
+            void capture.level().then((level) => {
+                if (nativeRef.current !== capture) return
+                meter.tick(ms, level)
+            })
+            if (ms >= MAX_RECORDING_MS) finish("limit")
+        }, TICK_MS)
+        setStatus("recording")
+        return null
+    }
+
     const start = async (): Promise<MicErrorKind | null> => {
+        if (import.meta.env.VITE_NATIVE) return startNative(await import("../../../native/voice"))
         const format = pickRecordingFormat((type) => MediaRecorder.isTypeSupported(type))
         if (!format) return "unknown"
         claim()

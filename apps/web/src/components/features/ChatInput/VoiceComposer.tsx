@@ -1,6 +1,6 @@
-import { useCallback, useImperativeHandle, useRef, type ReactNode, type Ref } from "react"
+import { useCallback, useRef, type ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { Square, Trash2 } from "lucide-react"
+import { SendHorizontalIcon, Square, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@components/ui/button"
 import { EDITOR_MIN_H } from "@components/features/editor/useRavenEditor"
@@ -15,7 +15,7 @@ import { VoiceReviewRow } from "./VoiceReviewRow"
 import { DesktopTooltip } from "./DesktopTooltip"
 import { RecordingMeter } from "./RecordingMeter"
 import { useVoiceRecorder, type RecordingEnd } from "./useVoiceRecorder"
-import { MIN_RECORDING_MS, type MicErrorKind } from "./recordingFormat"
+import { type MicErrorKind } from "./recordingFormat"
 
 export type VoiceSendOptions = { sendSilently?: boolean }
 
@@ -27,13 +27,7 @@ type VoiceSendControl = {
     disabled: boolean
 }
 
-export type VoiceComposerHandle = {
-    /** The hold that started the recording ended: stop it for review, unless it was too short to be a hold. */
-    release: () => void
-}
-
 type VoiceComposerProps = {
-    ref?: Ref<VoiceComposerHandle>
     onSend: (file: OutgoingFile, options?: VoiceSendOptions) => void
     onClose: () => void
 } & (
@@ -47,12 +41,12 @@ type VoiceComposerProps = {
     )
 
 /**
- * Record, Stop, review (play / scrub), then Send or Discard. Leaving at any point
- * throws the clip away. `row` replaces the mobile input row and carries its own Send;
+ * Record, then Send or Discard. Leaving at any point throws the clip away.
+ * `row` replaces the mobile input row: a press starts it, and its Send button sends the take.
  * `inline` takes the desktop editor's place and sends through the composer's Send button.
  */
 export const VoiceComposer = (props: VoiceComposerProps) => {
-    const { layout, onSend, onClose, ref } = props
+    const { layout, onSend, onClose } = props
     const isMobile = useIsMobile()
     const inline = layout === "inline"
     const { draft, sending, prepare, send, discard } = useVoiceDraft()
@@ -122,16 +116,6 @@ export const VoiceComposer = (props: VoiceComposerProps) => {
         if (inline) rootRef.current?.focus({ preventScroll: true })
     }
 
-    useImperativeHandle(ref, () => ({
-        release: () => {
-            // Already stopped (e.g. the recording limit): the review stays.
-            if (draft) return
-            // Let go too soon: treated as a tap, so it keeps recording until Stop.
-            if (!live || meter.get().elapsed < MIN_RECORDING_MS) return
-            stop()
-        },
-    }))
-
     const buttonSize = isMobile ? "lg" : "sm"
 
     const controls = (
@@ -159,20 +143,35 @@ export const VoiceComposer = (props: VoiceComposerProps) => {
             ) : (
                 <>
                     <RecordingMeter meter={meter} live={live} compact={inline} />
-                    <DesktopTooltip label={_("Stop recording")}>
+                    {!inline ? (
                         <Button
-                            // A tap before the mic is live does nothing.
-                            variant={inline ? "subtle" : "solid"}
+                            variant="solid"
                             size={buttonSize}
                             isIconButton
                             type="button"
-                            className={isMobile ? "rounded-full" : undefined}
-                            aria-label={_("Stop recording")}
-                            onClick={stopRecording}
+                            className="rounded-full"
+                            aria-label={_("Send voice note")}
+                            disabled={!live || sending}
+                            onClick={() => sendVoice()}
                         >
-                            <Square />
+                            <SendHorizontalIcon />
                         </Button>
-                    </DesktopTooltip>
+                    ) : (
+                        <DesktopTooltip label={_("Stop recording")}>
+                            <Button
+                                // A tap before the mic is live does nothing.
+                                variant={inline ? "subtle" : "solid"}
+                                size={buttonSize}
+                                isIconButton
+                                type="button"
+                                className={isMobile ? "rounded-full" : undefined}
+                                aria-label={_("Stop recording")}
+                                onClick={stopRecording}
+                            >
+                                <Square />
+                            </Button>
+                        </DesktopTooltip>
+                    )}
                 </>
             )}
         </div>

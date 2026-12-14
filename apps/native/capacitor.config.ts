@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const config: CapacitorConfig = {
-    appId: "raven.thecommit.company",
+    appId: "com.raven.stouch",
     appName: "Raven",
     // Native-mode build of apps/web (yarn native:build).
     webDir: "../web/dist-native",

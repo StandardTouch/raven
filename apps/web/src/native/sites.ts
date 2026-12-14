@@ -14,6 +14,9 @@ export type Site = {
     minAppVersion?: string
 }
 
+/** The only site this build opens. The address screen is not shown. */
+export const FIXED_SITE_URL = "https://erp.standardtouch.com"
+
 const SITES_KEY = "sites"
 const DEFAULT_SITE_KEY = "defaultSite"
 

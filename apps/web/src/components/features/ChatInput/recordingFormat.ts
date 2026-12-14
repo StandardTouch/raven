@@ -9,7 +9,8 @@ export const RECORDING_FORMATS: RecordingFormat[] = [
     { mimeType: "audio/webm", extension: "weba" },
 ]
 
-export const MIN_RECORDING_MS = 1000
+// A quick note still sends. A full second made Send feel late.
+export const MIN_RECORDING_MS = 250
 export const MAX_RECORDING_MS = 600_000
 
 export const pickRecordingFormat = (isTypeSupported: (type: string) => boolean): RecordingFormat | null =>
@@ -17,12 +18,24 @@ export const pickRecordingFormat = (isTypeSupported: (type: string) => boolean):
 
 let voiceSupported: boolean | undefined
 
+/** The native app records through RavenVoice; the browser needs MediaRecorder. */
+export const voiceCaptureAvailable = (native: boolean, webReady: boolean) => native || webReady
+
+/**
+ * The mobile mic. An empty composer shows it, and focusing the field swaps it for Send.
+ * A reply focuses the field to open the keyboard, so the mic stays until there is text.
+ */
+export const showMobileVoiceButton = (canRecord: boolean, keyboardOpen: boolean, nothingToSend: boolean, replying: boolean) =>
+    canRecord && nothingToSend && (!keyboardOpen || replying)
+
 /** Mic entry points render only when this is true. Checked once: composers remount on every channel switch. */
 export const canRecordVoice = (): boolean =>
-    (voiceSupported ??=
+    (voiceSupported ??= voiceCaptureAvailable(
+        !!import.meta.env.VITE_NATIVE,
         typeof MediaRecorder !== "undefined" &&
-        !!navigator.mediaDevices?.getUserMedia &&
-        pickRecordingFormat((type) => MediaRecorder.isTypeSupported(type)) !== null)
+            !!navigator.mediaDevices?.getUserMedia &&
+            pickRecordingFormat((type) => MediaRecorder.isTypeSupported(type)) !== null,
+    ))
 
 const pad = (value: number) => value.toString().padStart(2, "0")
 

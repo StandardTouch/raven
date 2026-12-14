@@ -6,9 +6,11 @@ import { setActiveSite } from "@lib/site"
 import { bootFromCache, loadBoot, translationsReady } from "./appBoot"
 import { NativeSocket } from "./nativeSocket"
 import { BootErrorScreen } from "./BootErrorScreen"
-import { onRequestError, reloginAt, setSessionLostHandler, setTokenRefreshedHandler, startSession } from "./session"
-import { getDefaultSite, loadSites, refreshSite } from "./sites"
-import { SitePicker } from "./SitePicker"
+import { onRequestError, reloginAt, setSessionLostHandler, setTokenRefreshedHandler, startSession, type ActiveSession } from "./session"
+import { signIn, tokenStore } from "./auth"
+import { pendingNotice, pendingRelogin } from "./pending"
+import { FIXED_SITE_URL, loadSites, probeSite, refreshSite, saveSite, setDefaultSite, wipeAccountData, type Site } from "./sites"
+import { versionAtLeast, versionMismatch } from "./version"
 import { hideNativeSplash } from "./splash"
 import { initNativePush } from "./push"
 
@@ -42,18 +44,50 @@ const socketUrl = (origin: string) => {
     return url.origin
 }
 
-/** The default site with live tokens opens the app; anything else shows the picker. */
+const noteVersion = async (site: Site) => {
+    if (versionMismatch(site.ravenVersion, __RAVEN_VERSION__)) {
+        await pendingNotice.set(JSON.stringify({ kind: "mismatch", site: site.ravenVersion, app: __RAVEN_VERSION__ }))
+        return
+    }
+    const version = await import("@capacitor/app").then((m) => m.App.getInfo()).then((info) => info.version).catch(() => "0")
+    if (site.minAppVersion && !versionAtLeast(version, site.minAppVersion)) await pendingNotice.set(JSON.stringify({ kind: "update" }))
+}
+
+/** Probe the fixed site and sign in when there is no session. Null when that cannot finish. */
+const connectFixedSite = async (): Promise<Site | "unreachable" | "unavailable"> => {
+    if (await pendingRelogin.take()) await wipeAccountData(FIXED_SITE_URL)
+    const result = await probeSite(FIXED_SITE_URL)
+    if ("error" in result) return result.error === "unreachable" ? "unreachable" : "unavailable"
+    if (!(await tokenStore.get(result.site.url))) {
+        try {
+            await signIn(result.site.url, result.site.clientId)
+        } catch {
+            return "unavailable"
+        }
+    }
+    await saveSite(result.site)
+    await setDefaultSite(result.site.url)
+    await noteVersion(result.site)
+    return result.site
+}
+
+/** The fixed site opens straight away. A live session is reused; otherwise the browser sign-in runs. */
 const boot = async () => {
     document.documentElement.classList.add("native")
-    const url = await getDefaultSite()
-    const site = url ? (await loadSites()).find((s) => s.url === url) : undefined
-    if (site) slowBoot = setTimeout(() => render(<BootErrorScreen status="connecting" host={new URL(site.url).host} />), SLOW_BOOT_MS)
-    const session = site ? await startSession(site) : null
-    if (session === "rejected") return reloginAt(site!.url)
+    const host = new URL(FIXED_SITE_URL).host
+    let site = (await loadSites()).find((saved) => saved.url === FIXED_SITE_URL)
+    let session: ActiveSession | "rejected" | null = site ? await startSession(site) : null
+    if (session === "rejected") return reloginAt(FIXED_SITE_URL)
     if (!session) {
         await stashColdShare()
-        return render(<SitePicker />)
+        const opened = await connectFixedSite()
+        if (typeof opened === "string") return render(<BootErrorScreen status={opened} host={host} />)
+        site = opened
+        session = await startSession(site)
+        if (session === "rejected") return reloginAt(FIXED_SITE_URL)
+        if (!session) return render(<BootErrorScreen status="unavailable" host={host} />)
     }
+    slowBoot = setTimeout(() => render(<BootErrorScreen status="connecting" host={host} />), SLOW_BOOT_MS)
     // A dead session signs the same site in again rather than dropping to the picker.
     setSessionLostHandler(() => { reloginAt(session.site.url) })
     // Storage keys and URLs are scoped from here on; boot needs the token.

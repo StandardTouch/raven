@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Raven</string>
     <string name="title_activity_main">Raven</string>
-    <string name="package_name">raven.thecommit.company</string>
-    <string name="custom_url_scheme">raven.thecommit.company</string>
+    <string name="package_name">com.raven.stouch</string>
+    <string name="custom_url_scheme">com.raven.stouch</string>
     <string name="messages_channel">Messages</string>
 </resources>

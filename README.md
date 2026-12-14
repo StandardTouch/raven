@@ -127,7 +127,7 @@ The iOS and Android apps connect to any site running Raven 3.1 or later. Enter t
 		<img src=".github/readme/app-store-badge.svg" alt="Download on the App Store" height="40" />
 	</a>
 	&nbsp;
-	<a href="https://play.google.com/store/apps/details?id=raven.thecommit.company&hl=en_IN" target="_blank">
+	<a href="https://play.google.com/store/apps/details?id=com.raven.stouch&hl=en_IN" target="_blank">
 		<img src=".github/readme/google-play-badge.png" alt="Get it on Google Play" height="40" />
 	</a>
 </div>

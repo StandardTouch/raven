@@ -104,8 +104,7 @@ export function useLogout(): { logout: () => Promise<void>; isLoggingOut: boolea
         }
 
         if (import.meta.env.VITE_NATIVE) {
-            // Native: revoke the tokens, wipe the site's local data, back to the picker. The site
-            // stays saved, signed out; clearing the default keeps the picker from reopening it.
+            // Native: revoke the tokens and wipe this site's local data. The next open signs in again.
             const [{ signOut }, { setDefaultSite }] = await Promise.all([import("../native/auth"), import("../native/sites")])
             await signOut(siteOrigin())
             await setDefaultSite(null)

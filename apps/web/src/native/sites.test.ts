@@ -44,6 +44,7 @@ describe("saved sites", () => {
 describe("normalizeSiteUrl", () => {
     it("adds https and strips path and trailing slash", () => {
         expect(normalizeSiteUrl(" raven.example.com/raven/ ")).toBe("https://raven.example.com")
+        expect(normalizeSiteUrl("https://erp.standardtouch.com/")).toBe("https://erp.standardtouch.com")
     })
     it("keeps explicit http and lowercases the host", () => {
         expect(normalizeSiteUrl("http://LocalHost:8000")).toBe("http://localhost:8000")

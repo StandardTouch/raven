@@ -28,6 +28,7 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		7A4C1E9B2D3F4A5B6C7D8E9F /* RavenShellPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B5D2F0C3E4A5B6C7D8E9FA0 /* RavenShellPlugin.swift */; };
+		C1D2E3F405162738495A6B7C /* RavenVoicePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E3F405162738495A6B7C8D /* RavenVoicePlugin.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 /* End PBXBuildFile section */
 
@@ -85,6 +86,7 @@
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		8B5D2F0C3E4A5B6C7D8E9FA0 /* RavenShellPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenShellPlugin.swift; sourceTree = "<group>"; };
+		D2E3F405162738495A6B7C8D /* RavenVoicePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenVoicePlugin.swift; sourceTree = "<group>"; };
 		D4E5F60718293A4B5C6D7E8F /* RavenSocketPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenSocketPlugin.swift; sourceTree = "<group>"; };
 		AB0000000000000000000032 /* RavenDownloadPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenDownloadPlugin.swift; sourceTree = "<group>"; };
 		D3CE359CD698AE8B40DDBE8B /* RavenMediaPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenMediaPlugin.swift; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 				AB0000000000000000000032 /* RavenDownloadPlugin.swift */,
 				D3CE359CD698AE8B40DDBE8B /* RavenMediaPlugin.swift */,
 				8E787D73202C6E31F48EFD17 /* RavenMediaHandler.swift */,
+				D2E3F405162738495A6B7C8D /* RavenVoicePlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -357,6 +360,7 @@
 				AB0000000000000000000031 /* RavenDownloadPlugin.swift in Sources */,
 				49E7D96627FA898ADC661352 /* RavenMediaPlugin.swift in Sources */,
 				F83F3B7E0B443CEF6CAE4432 /* RavenMediaHandler.swift in Sources */,
+				C1D2E3F405162738495A6B7C /* RavenVoicePlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

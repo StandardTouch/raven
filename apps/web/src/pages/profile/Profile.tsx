@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Navigate } from "react-router"
 import { toast } from "sonner"
-import { ArrowLeftRight, Bookmark, Bell, CalendarClock, LogOut, Sun, Moon, SunMoon, ChevronDown, Edit, SlidersHorizontal, ChevronRight } from "lucide-react"
+import { Bookmark, Bell, CalendarClock, LogOut, Sun, Moon, SunMoon, ChevronDown, Edit, SlidersHorizontal, ChevronRight } from "lucide-react"
 import { siteUrl } from "@lib/site"
 import useCurrentRavenUser from "@raven/lib/hooks/useCurrentRavenUser"
 import { useTheme } from "@components/theme-provider"
@@ -175,10 +175,6 @@ const Profile = () => {
 
                 </div>
                 <div className="px-1">
-                    {/* Native: back to the site picker with the session kept. */}
-                    {import.meta.env.VITE_NATIVE && (
-                        <ProfileRow icon={ArrowLeftRight} label={_("Switch site")} onClick={() => import("../../native/session").then((m) => m.switchSite())} className="mt-4 rounded-lg" />
-                    )}
                     {/* Log out */}
                     <ProfileRow icon={LogOut} label={_("Log out")} destructive onClick={() => setConfirmLogoutOpen(true)} className="mt-4 rounded-lg" />
                 </div>

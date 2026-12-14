@@ -33,7 +33,7 @@ describe("buildAuthorizeUrl", () => {
         expect(buildAuthorizeUrl("https://a.com", "CLIENT", "STATE", "CHALLENGE")).toBe(
             "https://a.com/api/method/frappe.integrations.oauth2.authorize"
             + "?client_id=CLIENT&response_type=code&scope=all+openid"
-            + "&redirect_uri=raven.thecommit.company%3A%2F%2Foauth"
+            + "&redirect_uri=com.raven.stouch%3A%2F%2Foauth"
             + "&state=STATE&code_challenge=CHALLENGE&code_challenge_method=S256")
     })
 })
@@ -48,7 +48,7 @@ describe("parseCallback", () => {
     })
     it("returns null for another scheme or host", () => {
         expect(parseCallback("https://example.com/?code=ABC")).toBeNull()
-        expect(parseCallback("raven.thecommit.company://other?code=x")).toBeNull()
+        expect(parseCallback("com.raven.stouch://other?code=x")).toBeNull()
     })
     it("reads the error fields", () => {
         expect(parseCallback(`${REDIRECT_URL}?error=access_denied&error_description=Denied`))

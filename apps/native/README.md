@@ -40,11 +40,11 @@ Gates for the page: `cd apps/web && yarn tsc -b && yarn vitest run src/native`.
   theme canvas, launch-intent replay guard), `RavenApplication` (night mode, notification
   channel), `RavenShellPlugin` (foreground notifications, share-out chooser, share intake),
   `ShareOut`, `ConversationNotification`, `RavenSocketPlugin`, `RavenDownloadPlugin`,
-  `RavenMediaPlugin` + `RavenMediaHandler`.
+  `RavenMediaPlugin` + `RavenMediaHandler`, `RavenVoicePlugin` (AAC voice notes).
 - iOS: `RavenBridgeViewController` (plugin registration, the media scheme, canvas),
   `SceneDelegate` (theme, share extension handoff), `AppDelegate` (APNs token),
   `RavenShellPlugin`, `RavenSocketPlugin`, `RavenDownloadPlugin`, `RavenMediaPlugin` +
-  `RavenMediaHandler`, and the `RavenShare` extension target.
+  `RavenMediaHandler`, `RavenVoicePlugin`, and the `RavenShare` extension target.
 - Page side: `apps/web/src/native/`. Everything outside that directory reaches it behind
   `import.meta.env.VITE_NATIVE` with a dynamic import, so browser builds carry none of it.
   Plugin contracts live next to their callers (`shell.ts`, `download.ts`, `media.ts`,
@@ -56,7 +56,7 @@ Gates for the page: `cd apps/web && yarn tsc -b && yarn vitest run src/native`.
 - A site is added by origin; the app calls `raven.api.raven_mobile.get_client_id` (guest),
   the endpoint the React Native app used. A site below Raven 3.1.0 (`MIN_SITE_VERSION`,
   `native/version.ts`) is refused as too old. A site without an OAuth client that lists
-  `raven.thecommit.company://oauth` is refused with a message for its admin.
+  `com.raven.stouch://oauth` is refused with a message for its admin.
 - Sign-in is OAuth PKCE in the system browser (`@capacitor/browser`); tokens live in the
   keychain per site (`raven.tokens.<origin>`) and are refreshed at 80% of their lifetime
   and once more on a 401. A refresh the site refuses (`invalid_grant`, revoked client) ends
