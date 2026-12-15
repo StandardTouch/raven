@@ -10,12 +10,21 @@ cd "$(dirname "$0")/.."
 version=$(grep -m1 -oE '__version__ = "[^"]+"' ../../raven/__init__.py | cut -d'"' -f2)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "No x.y.z version found in raven/__init__.py." >&2; exit 1; }
 
+# macOS sed wants a backup suffix argument. GNU sed treats that argument as a filename.
+inplace() {
+	if sed --version >/dev/null 2>&1; then
+		sed -i -E "$@"
+	else
+		sed -i '' -E "$@"
+	fi
+}
+
 # The app target and the share extension each have several build configurations; all of them change.
-sed -i '' -E "s/MARKETING_VERSION = [0-9.]+;/MARKETING_VERSION = $version;/g" ios/App/App.xcodeproj/project.pbxproj
-sed -i '' -E "s/versionName \"[^\"]+\"/versionName \"$version\"/" android/app/build.gradle
+inplace "s/MARKETING_VERSION = [0-9.]+;/MARKETING_VERSION = $version;/g" ios/App/App.xcodeproj/project.pbxproj
+inplace "s/versionName \"[^\"]+\"/versionName \"$version\"/" android/app/build.gradle
 # Only the top-level "version" key: it is the one indented by two spaces.
 for file in package.json ../../package.json; do
-	sed -i '' -E "s/^  \"version\": \"[^\"]*\"/  \"version\": \"$version\"/" "$file"
+	inplace "s/^  \"version\": \"[^\"]*\"/  \"version\": \"$version\"/" "$file"
 done
 
 echo "Version $version set for iOS, Android and package.json"
