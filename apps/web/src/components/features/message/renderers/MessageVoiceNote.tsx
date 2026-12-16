@@ -1,10 +1,12 @@
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { AlertCircle, Pause, Play } from "lucide-react"
 import { Button } from "@components/ui/button"
 import { fileSrc } from "@hooks/useFileSrc"
 import { parseVoiceJson } from "@lib/voiceNote"
 import _ from "@lib/translate"
 import type { Message } from "@raven/types/common/Message"
+import { localPlaybackUrl } from "@components/features/ChatInput/voiceHold"
+import { prefetchVoice } from "../../../../native/voicePrefetch"
 import { voicePlaybackStore } from "@stores/voicePlayback/store"
 import { useVoicePlayback } from "@stores/voicePlayback/useVoicePlayback"
 import { formatTime } from "./AudioPlayer"
@@ -17,10 +19,13 @@ export const MessageVoiceNote = ({ message }: { message: Message }) => {
     // Parsed once per payload: the card re-renders ~4×/s while playing.
     const voice = useMemo(() => parseVoiceJson(message.json), [message.json])
     const file = (message as Message & { file?: string }).file
+    // The row is on screen: fetch the note now, so play reads it from the phone.
+    useEffect(() => { if (file) void prefetchVoice(file) }, [file])
     // Unreadable payload: still playable as a plain audio file.
     if (!voice || !file) return <MessageAudio messages={[message]} />
 
-    const toggle = () => voicePlaybackStore.toggle(message.name, fileSrc(file))
+    const source = localPlaybackUrl(file) ?? fileSrc(file)
+    const toggle = () => voicePlaybackStore.toggle(message.name, source)
     const remaining = Math.max(0, voice.duration - position)
 
     return (

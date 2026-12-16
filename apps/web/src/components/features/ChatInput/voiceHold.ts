@@ -33,6 +33,41 @@ export const dropVoiceClip = (batchId: string) => {
     const clip = clips.get(batchId)
     clips.delete(batchId)
     if (!clip) return
-    const url = clip.url
-    requestAnimationFrame(() => URL.revokeObjectURL(url))
+    revokePlaybackUrl(clip.url)
+}
+
+// Server file address → the recording still on this phone. Play uses it so a note
+// you just sent does not wait for the upload to be fetched back.
+const localPlaybacks = new Map<string, string>()
+const MAX_LOCAL_PLAYBACKS = 20
+
+const revokePlaybackUrl = (url: string) => {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => URL.revokeObjectURL(url))
+    else URL.revokeObjectURL(url)
+}
+
+/** Remember a sent recording so play can use it instead of the server file. */
+export const keepLocalPlayback = (fileUrl: string, blobUrl: string): boolean => {
+    if (!fileUrl.includes("/files/") || !blobUrl.startsWith("blob:")) return false
+    const previous = localPlaybacks.get(fileUrl)
+    if (previous && previous !== blobUrl) revokePlaybackUrl(previous)
+    localPlaybacks.delete(fileUrl)
+    localPlaybacks.set(fileUrl, blobUrl)
+    while (localPlaybacks.size > MAX_LOCAL_PLAYBACKS) {
+        const oldest = localPlaybacks.keys().next().value
+        if (oldest === undefined) break
+        const url = localPlaybacks.get(oldest)
+        localPlaybacks.delete(oldest)
+        if (url) revokePlaybackUrl(url)
+    }
+    return true
+}
+
+/** The local recording for a server file, when this phone still has it. */
+export const localPlaybackUrl = (fileUrl: string) => localPlaybacks.get(fileUrl)
+
+/** Logout: the next account must not play this one's recordings. */
+export const clearLocalPlaybacks = () => {
+    for (const url of localPlaybacks.values()) revokePlaybackUrl(url)
+    localPlaybacks.clear()
 }

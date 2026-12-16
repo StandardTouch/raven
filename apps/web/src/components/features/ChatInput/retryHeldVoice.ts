@@ -5,7 +5,7 @@ import _ from "@lib/translate"
 import { commitStagedSend, type PostClient } from "@stores/messages/messageSender"
 import { channelMessagesStore } from "@stores/messages/store"
 import type { Message } from "@raven/types/common/Message"
-import { forgetVoiceClip, heldVoiceClip } from "./voiceHold"
+import { forgetVoiceClip, heldVoiceClip, keepLocalPlayback } from "./voiceHold"
 
 type Uploader = FrappeConfig["file"]
 
@@ -38,9 +38,8 @@ export const retryHeldVoice = async (fileApi: Uploader, client: PostClient, chan
             repliedMessageDetails: replySnapshot(reply),
             sendSilently: clip.sendSilently,
         })
-        const url = clip.url
+        keepLocalPlayback(message.file_url, clip.url)
         forgetVoiceClip(batchId)
-        requestAnimationFrame(() => URL.revokeObjectURL(url))
     } catch {
         channelMessagesStore.failOptimisticSend(channelID, batchId)
         toast.error(_("Your voice note couldn't be sent"))

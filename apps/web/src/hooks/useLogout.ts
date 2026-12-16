@@ -6,6 +6,7 @@ import { disablePush } from "@lib/push"
 import { db } from "@db"
 import { siteKey, siteOrigin } from "@lib/site"
 import { clearSessionUser } from "@lib/sessionUser"
+import { clearLocalPlaybacks } from "@components/features/ChatInput/voiceHold"
 import _ from "@lib/translate"
 
 /**
@@ -110,6 +111,7 @@ export function useLogout(): { logout: () => Promise<void>; isLoggingOut: boolea
             await setDefaultSite(null)
             // Logged out as far as the beforeunload cache writer is concerned; it wipes instead of persisting.
             clearSessionUser()
+            clearLocalPlaybacks()
             clearLocalStorage()
             await clearIndexedDB()
             await import("../native/download").then((m) => m.clearMediaCache())
@@ -133,6 +135,7 @@ export function useLogout(): { logout: () => Promise<void>; isLoggingOut: boolea
             }
         }
 
+        clearLocalPlaybacks()
         clearLocalStorage()
         await clearIndexedDB()
         // The offline app-shell cache holds a RENDERED page — this user's boot

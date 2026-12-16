@@ -3,7 +3,7 @@ import { FrappeContext, type FrappeConfig } from "frappe-react-sdk"
 import type { VoiceNoteMeta } from "@lib/voiceNote"
 import type { OutgoingFile } from "@stores/messages/messageSender"
 import { measureVoiceNote } from "./measureVoiceNote"
-import { forgetVoiceClip, holdVoiceClip, localVoiceFile } from "./voiceHold"
+import { forgetVoiceClip, holdVoiceClip, keepLocalPlayback, localVoiceFile } from "./voiceHold"
 
 type Uploaded = { status: "uploaded"; fileID: string; fileURL: string; fileSize: number }
 
@@ -70,12 +70,12 @@ export const useVoiceDraft = () => {
         tryDeliver()
     }
 
-    const release = (current: VoiceDraft, deleteUpload: boolean) => {
-        const url = current.url
-        // The bubble is already showing this clip. Revoke after paint so playback
-        // can switch to the server file first.
-        if (deleteUpload) URL.revokeObjectURL(url)
-        else requestAnimationFrame(() => URL.revokeObjectURL(url))
+    const release = (current: VoiceDraft, deleteUpload: boolean, revokeUrl: boolean) => {
+        if (revokeUrl) {
+            const url = current.url
+            if (deleteUpload) URL.revokeObjectURL(url)
+            else requestAnimationFrame(() => URL.revokeObjectURL(url))
+        }
         if (!deleteUpload) return
         if (current.upload.status === "uploaded") void db.deleteDoc("File", current.upload.fileID)
         else abandoned.current.add(current.file)
@@ -83,8 +83,8 @@ export const useVoiceDraft = () => {
 
     // Clear the ref now: the composer may unmount before the next render, and its
     // cleanup must not delete (or re-release) a clip already sent or discarded.
-    const finishWith = (deleteUpload: boolean) => {
-        if (draftRef.current) release(draftRef.current, deleteUpload)
+    const finishWith = (deleteUpload: boolean, revokeUrl = true) => {
+        if (draftRef.current) release(draftRef.current, deleteUpload, revokeUrl)
         pendingSend.current = null
         commit(null)
         if (mounted.current) setSending(false)
@@ -95,8 +95,10 @@ export const useVoiceDraft = () => {
         const current = draftRef.current
         const pending = pendingSend.current
         if (!current || !pending || current.upload.status !== "uploaded") return
+        // Play keeps this recording. The bubble's address becomes the server file.
+        const keep = keepLocalPlayback(current.upload.fileURL, current.url)
         pending.deliver(toOutgoing(current, current.upload))
-        finishWith(false)
+        finishWith(false, !keep)
     }
 
     const upload = (file: File) => {
@@ -170,7 +172,7 @@ export const useVoiceDraft = () => {
         mounted.current = true
         return () => {
             mounted.current = false
-            if (draftRef.current && !pendingSend.current) release(draftRef.current, true)
+            if (draftRef.current && !pendingSend.current) release(draftRef.current, true, true)
         }
     }, [])
 
