@@ -477,7 +477,7 @@ const ChatInput = forwardRef<HTMLFormElement, ChatInputProps>(({ channelID, isDi
                             <>
                             {recording && (
                                 <div className="border-t border-outline-gray-2 bg-surface-base">
-                                    <VoiceComposer layout="row" onSend={voice.send} onClose={voice.close} />
+                                    <VoiceComposer layout="row" onShow={voice.show} onCommit={voice.commit} onFail={voice.fail} onClose={voice.close} />
                                 </div>
                             )}
                             {/*
@@ -531,7 +531,9 @@ const ChatInput = forwardRef<HTMLFormElement, ChatInputProps>(({ channelID, isDi
                                     // The recorder takes the editor's place; the toolbar stays, inert, and Send sends the note.
                                     <VoiceComposer
                                         layout="inline"
-                                        onSend={voice.send}
+                                        onShow={voice.show}
+                                        onCommit={voice.commit}
+                                        onFail={voice.fail}
                                         onClose={voice.close}
                                         sendSlot={voice.sendSlot}
                                         renderSend={(control) => (

@@ -3,6 +3,8 @@ import { FrappeConfig, FrappeContext } from "frappe-react-sdk"
 import { CircleAlertIcon } from "lucide-react"
 import type { Message } from "@raven/types/common/Message"
 import { retrySend, discardSend } from "@stores/messages/messageSender"
+import { heldVoiceClip } from "@components/features/ChatInput/voiceHold"
+import { retryHeldVoice } from "@components/features/ChatInput/retryHeldVoice"
 import { isOptimistic } from "@stores/messages/types"
 import _ from "@lib/translate"
 
@@ -43,7 +45,7 @@ export const FailedSendIndicator = ({ message }: { message: Message }) => {
 
 /** Quiet inline footer for a failed send: retry (re-sends the same batch) or discard. */
 export const OptimisticStatus = ({ message }: { message: Message }) => {
-    const { call } = useContext(FrappeContext) as FrappeConfig
+    const { call, file } = useContext(FrappeContext) as FrappeConfig
 
     if (!isOptimistic(message) || message._status !== "failed") return null
 
@@ -59,7 +61,10 @@ export const OptimisticStatus = ({ message }: { message: Message }) => {
             <button
                 type="button"
                 className="font-medium text-ink-red-6 underline underline-offset-3 hover:text-ink-red-7"
-                onClick={() => retrySend(call, channelID, batchId)}
+                onClick={() => {
+                    if (heldVoiceClip(batchId)) void retryHeldVoice(file, call, channelID, batchId)
+                    else void retrySend(call, channelID, batchId)
+                }}
             >
                 {_("Retry")}
             </button>

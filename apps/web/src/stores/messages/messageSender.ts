@@ -11,6 +11,7 @@ import { channelUnreadStore } from "@stores/unread/store"
 import { putOutbox, removeOutbox, setOutboxStatus, isSettling, getOutbox } from "./outbox"
 import type { OptimisticMessage } from "./types"
 import { errorResponseToast } from "@components/ui/error-banner"
+import { dropVoiceClip } from "@components/features/ChatInput/voiceHold"
 
 /** Minimal Frappe client — `call` from FrappeContext. */
 export type PostClient = {
@@ -135,33 +136,69 @@ export const buildOptimisticMessages = (
  * refresh and can be retried), then send it to the server. Saving to the outbox runs
  * in the background and never delays the send.
  */
-export const enqueueSend = (
-    client: PostClient,
-    params: {
-        channelID: string
-        batchId: string
-        owner: string
-        content: string
-        files: OutgoingFile[]
-        /** Set when this send is a reply: the message being replied to + a snapshot for the preview. */
-        linkedMessage?: string
-        repliedMessageDetails?: string
-        /** Send without notifying recipients (skips push notifications server-side). */
-        sendSilently?: boolean
-        /** A system document going out with the message (rendered as a card). */
-        linkedDocument?: { doctype: string; docname: string }
-    },
-) => {
-    const { channelID, batchId, owner, content, files, linkedMessage, repliedMessageDetails, sendSilently, linkedDocument } = params
+type SendParams = {
+    channelID: string
+    batchId: string
+    owner: string
+    content: string
+    files: OutgoingFile[]
+    /** Set when this send is a reply: the message being replied to + a snapshot for the preview. */
+    linkedMessage?: string
+    repliedMessageDetails?: string
+    /** Send without notifying recipients (skips push notifications server-side). */
+    sendSilently?: boolean
+    /** A system document going out with the message (rendered as a card). */
+    linkedDocument?: { doctype: string; docname: string }
+}
+
+/** Show a send on screen immediately. Returns the timestamp stamped on the bubble. */
+const showOptimisticSend = (params: SendParams) => {
+    const { channelID, batchId, owner, content, files, linkedMessage, repliedMessageDetails, linkedDocument } = params
     const creation = optimisticNow()
     const reply = linkedMessage ? { linkedMessage, repliedMessageDetails } : undefined
-
     const placeholders = buildOptimisticMessages(channelID, batchId, owner, content, files, creation, reply, linkedDocument)
     channelMessagesStore.addOptimisticMessages(channelID, batchId, placeholders)
-
     // Sending means you're caught up — clear the unread badge instantly (the read tracker
     // still posts track_visit to the server when the message scrolls into view).
     channelUnreadStore.markRead(channelID, creation, true)
+    return creation
+}
+
+/**
+ * A voice note still uploading: the bubble is on screen, playing the local clip.
+ * The outbox waits until the file has a server address, so a refresh can't retry a dead blob URL.
+ */
+export const stageVoiceSend = (params: SendParams) => {
+    showOptimisticSend(params)
+}
+
+/** The voice file is on the server: point the bubble at it, save the outbox, and send. */
+export const commitStagedSend = (client: PostClient, params: SendParams) => {
+    const { channelID, batchId, files, sendSilently, linkedDocument } = params
+    channelMessagesStore.retargetOptimisticSend(channelID, batchId, files)
+    const shown = channelMessagesStore.getOptimisticMessages(channelID, batchId)
+    const creation = shown[0]?.creation ?? optimisticNow()
+    const linkedMessage = shown.map((message) => message.linked_message).find(Boolean) ?? params.linkedMessage
+    putOutbox({
+        client_id: batchId,
+        channel_id: channelID,
+        owner: params.owner,
+        content: params.content,
+        files,
+        creation,
+        status: "sending",
+        queued_at: Date.now(),
+        linked_message: linkedMessage,
+        replied_message_details: params.repliedMessageDetails,
+        ...(sendSilently ? { send_silently: true } : {}),
+        ...(linkedDocument ? { link_doctype: linkedDocument.doctype, link_document: linkedDocument.docname } : {}),
+    })
+    submitSend(client, channelID, batchId, params.content, files, linkedMessage, { sendSilently, linkedDocument })
+}
+
+export const enqueueSend = (client: PostClient, params: SendParams) => {
+    const { channelID, batchId, owner, content, files, linkedMessage, repliedMessageDetails, sendSilently, linkedDocument } = params
+    const creation = showOptimisticSend(params)
 
     putOutbox({
         client_id: batchId,
@@ -302,6 +339,7 @@ export const retrySend = async (client: PostClient, channelID: string, batchId: 
 export const discardSend = (channelID: string, batchId: string) => {
     channelMessagesStore.discardOptimisticSend(channelID, batchId)
     removeOutbox(batchId)
+    dropVoiceClip(batchId)
 }
 
 /**

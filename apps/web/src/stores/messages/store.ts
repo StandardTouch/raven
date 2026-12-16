@@ -11,6 +11,7 @@ import {
     reinsertMessages,
     removeMessage,
     removeOptimisticBatch,
+    retargetOptimisticFiles,
     setOptimisticStatus,
     upsertMessage,
     upsertMessages,
@@ -214,6 +215,11 @@ class ChannelMessagesStore {
     addOptimisticMessages(channelID: string, batchId: string, messages: OptimisticMessage[]) {
         this.pendingSends.add(batchId)
         this.update(channelID, upsertMessages(this.getState(channelID), messages))
+    }
+
+    /** The upload finished: the bubble keeps its place and now points at the server file. */
+    retargetOptimisticSend(channelID: string, batchId: string, files: { file_url: string; file_size: number; voice?: { duration: number; waveform: number[] } }[]) {
+        this.update(channelID, retargetOptimisticFiles(this.getState(channelID), batchId, files))
     }
 
     /** The server confirmed the send: remove the shown-immediately messages and insert

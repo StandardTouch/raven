@@ -10,6 +10,15 @@ describe("buildOptimisticMessages", () => {
         expect(message).toMatchObject({ message_type: "Voice", json: voice, file: "/private/files/v.m4a", _status: "sending" })
     })
 
+    it("builds a Voice placeholder from the local clip before it is uploaded", () => {
+        const [message] = buildOptimisticMessages("ch", "batch", "me", "", [{
+            file_url: "blob:http://localhost/clip",
+            file_size: 10,
+            voice: { duration: 3, waveform: [] },
+        }], CREATION)
+        expect(message).toMatchObject({ message_type: "Voice", file: "blob:http://localhost/clip", _status: "sending" })
+    })
+
     it("keeps a plain audio file as a File placeholder", () => {
         const [message] = buildOptimisticMessages("ch", "batch", "me", "", [{ file_url: "/private/files/a.m4a", file_size: 10 }], CREATION)
         expect(message.message_type).toBe("File")

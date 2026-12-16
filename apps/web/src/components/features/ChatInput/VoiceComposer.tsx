@@ -28,7 +28,12 @@ type VoiceSendControl = {
 }
 
 type VoiceComposerProps = {
-    onSend: (file: OutgoingFile, options?: VoiceSendOptions) => void
+    /** Shows the note in the chat immediately. */
+    onShow: (file: OutgoingFile, options?: VoiceSendOptions) => { batchId: string; sendSilently?: boolean }
+    /** The upload finished: send the bubble already on screen. */
+    onCommit: (batchId: string, file: OutgoingFile) => void
+    /** The upload failed after the bubble was shown. */
+    onFail: (batchId: string) => void
     onClose: () => void
 } & (
         | { layout: "row" }
@@ -46,7 +51,7 @@ type VoiceComposerProps = {
  * `inline` takes the desktop editor's place and sends through the composer's Send button.
  */
 export const VoiceComposer = (props: VoiceComposerProps) => {
-    const { layout, onSend, onClose } = props
+    const { layout, onShow, onCommit, onFail, onClose } = props
     const isMobile = useIsMobile()
     const inline = layout === "inline"
     const { draft, sending, prepare, send, discard } = useVoiceDraft()
@@ -62,7 +67,19 @@ export const VoiceComposer = (props: VoiceComposerProps) => {
         [inline],
     )
 
-    const deliver = (options?: VoiceSendOptions) => send((file) => onSend(file, options), () => onClose())
+    const deliver = (options?: VoiceSendOptions) => {
+        let batchId = ""
+        send({
+            show: (file) => {
+                const shown = onShow(file, options)
+                batchId = shown.batchId
+                return shown
+            },
+            commit: (file) => onCommit(batchId, file),
+            fail: () => onFail(batchId),
+            close: onClose,
+        })
+    }
 
     const onFinish = (file: File | null, reason: RecordingEnd) => {
         if (reason === "limit") toast.info(_("Voice notes can be up to 10 minutes long"))

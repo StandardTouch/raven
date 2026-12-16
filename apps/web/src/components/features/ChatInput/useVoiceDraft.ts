@@ -1,10 +1,9 @@
 import { useContext, useEffect, useRef, useState } from "react"
 import { FrappeContext, type FrappeConfig } from "frappe-react-sdk"
-import { toast } from "sonner"
 import type { VoiceNoteMeta } from "@lib/voiceNote"
-import _ from "@lib/translate"
 import type { OutgoingFile } from "@stores/messages/messageSender"
 import { measureVoiceNote } from "./measureVoiceNote"
+import { forgetVoiceClip, holdVoiceClip, localVoiceFile } from "./voiceHold"
 
 type Uploaded = { status: "uploaded"; fileID: string; fileURL: string; fileSize: number }
 
@@ -28,10 +27,24 @@ const toOutgoing = (draft: VoiceDraft, uploaded: Uploaded): OutgoingFile => ({
     voice: draft.voice ?? { duration: draft.seconds, waveform: [] },
 })
 
+type ShownVoice = { batchId: string; sendSilently?: boolean }
+
+type VoiceHandoff = {
+    /** Puts the clip in the chat immediately. */
+    show: (file: OutgoingFile) => ShownVoice
+    /** The file is on the server: send the message that is already on screen. */
+    commit: (file: OutgoingFile) => void
+    /** The upload failed after the bubble was shown. */
+    fail: () => void
+    /** Close the recorder. The upload keeps going. */
+    close: () => void
+}
+
 /**
  * A recorded clip between Stop and Send: measures it and uploads it in the
- * background. Send waits for both — even after the composer is gone — while
- * a discarded or abandoned clip has its upload deleted.
+ * background. Send puts the note in the chat at once and commits when the
+ * upload lands — even after the composer is gone. A discarded clip's upload
+ * is deleted.
  */
 export const useVoiceDraft = () => {
     const { file: fileApi, db } = useContext(FrappeContext) as FrappeConfig
@@ -39,15 +52,15 @@ export const useVoiceDraft = () => {
     const draftRef = useRef<VoiceDraft | null>(null)
     const [draft, setDraft] = useState<VoiceDraft | null>(null)
     const [sending, setSending] = useState(false)
-    // Send pressed before the upload or the measurement landed: delivered once both have.
-    const pendingSend = useRef<{ deliver: (file: OutgoingFile) => void; onSent: () => void } | null>(null)
+    // Send pressed before the upload landed: committed once it has.
+    const pendingSend = useRef<{ deliver: (file: OutgoingFile) => void; fail: () => void } | null>(null)
     const mounted = useRef(true)
     // Clips whose upload must be deleted once it lands (discarded, or composer gone).
     const abandoned = useRef(new WeakSet<File>())
 
     const commit = (next: VoiceDraft | null) => {
         draftRef.current = next
-        setDraft(next)
+        if (mounted.current) setDraft(next)
     }
 
     const patch = (file: File, change: Partial<VoiceDraft>) => {
@@ -58,7 +71,11 @@ export const useVoiceDraft = () => {
     }
 
     const release = (current: VoiceDraft, deleteUpload: boolean) => {
-        URL.revokeObjectURL(current.url)
+        const url = current.url
+        // The bubble is already showing this clip. Revoke after paint so playback
+        // can switch to the server file first.
+        if (deleteUpload) URL.revokeObjectURL(url)
+        else requestAnimationFrame(() => URL.revokeObjectURL(url))
         if (!deleteUpload) return
         if (current.upload.status === "uploaded") void db.deleteDoc("File", current.upload.fileID)
         else abandoned.current.add(current.file)
@@ -70,17 +87,16 @@ export const useVoiceDraft = () => {
         if (draftRef.current) release(draftRef.current, deleteUpload)
         pendingSend.current = null
         commit(null)
-        setSending(false)
+        if (mounted.current) setSending(false)
     }
 
-    /** Sends once Send was pressed and both the upload and the measurement are in. */
+    /** Sends once Send was pressed and the upload is in. The waveform must not hold it. */
     const tryDeliver = () => {
         const current = draftRef.current
         const pending = pendingSend.current
-        if (!current || !pending || current.voice === undefined || current.upload.status !== "uploaded") return
+        if (!current || !pending || current.upload.status !== "uploaded") return
         pending.deliver(toOutgoing(current, current.upload))
         finishWith(false)
-        if (mounted.current) pending.onSent()
     }
 
     const upload = (file: File) => {
@@ -96,13 +112,14 @@ export const useVoiceDraft = () => {
                 patch(file, { upload: uploaded })
             })
             .catch(() => {
-                const wasSending = !!pendingSend.current
+                const pending = pendingSend.current
                 pendingSend.current = null
-                if (!mounted.current) {
-                    if (wasSending) toast.error(_("Your voice note couldn't be sent"))
-                    if (draftRef.current?.file === file) URL.revokeObjectURL(draftRef.current.url)
+                if (pending) {
+                    pending.fail()
+                    if (draftRef.current?.file === file) commit(null)
                     return
                 }
+                if (!mounted.current) return
                 setSending(false)
                 patch(file, { upload: { status: "failed" } })
             })
@@ -115,16 +132,35 @@ export const useVoiceDraft = () => {
     }
 
     /**
-     * Send as soon as the upload and the measurement are both in (a failed upload is retried).
-     * `onSent` runs only if the composer is still on screen by then.
+     * Show the note in the chat now. Commit when the upload lands (a failed upload is retried).
+     * The recorder closes immediately; the upload finishes on its own.
      */
-    const send = (deliver: (file: OutgoingFile) => void, onSent: () => void) => {
+    const send = (handoff: VoiceHandoff) => {
         const current = draftRef.current
         if (!current || pendingSend.current) return
-        pendingSend.current = { deliver, onSent }
+        const shown = handoff.show(localVoiceFile({
+            url: current.url,
+            size: current.file.size,
+            seconds: current.seconds,
+            voice: current.voice,
+        }))
+        holdVoiceClip(shown.batchId, {
+            file: current.file,
+            url: current.url,
+            seconds: current.seconds,
+            sendSilently: shown.sendSilently,
+        })
+        pendingSend.current = {
+            deliver: (file) => {
+                forgetVoiceClip(shown.batchId)
+                handoff.commit(file)
+            },
+            fail: handoff.fail,
+        }
         setSending(true)
         if (current.upload.status === "failed") upload(current.file)
         tryDeliver()
+        handoff.close()
     }
 
     const discard = () => finishWith(true)

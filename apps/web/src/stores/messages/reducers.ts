@@ -356,6 +356,31 @@ export const removeOptimisticBatch = (
     return { ...state, byId, order: state.order.filter((id) => !toRemove.has(id)) }
 }
 
+/** Point a staged send at the uploaded file once it has a server address. */
+export const retargetOptimisticFiles = (
+    state: ChannelMessagesState,
+    batchId: string,
+    files: { file_url: string; file_size: number; voice?: { duration: number; waveform: number[] } }[],
+): ChannelMessagesState => {
+    const byId = new Map(state.byId)
+    let index = 0
+    let changed = false
+    for (const [id, message] of state.byId) {
+        if (!isOptimistic(message) || message.message_batch_id !== batchId || !("file" in message) || !message.file) continue
+        const file = files[index++]
+        if (!file) break
+        byId.set(id, {
+            ...message,
+            file: file.file_url,
+            file_size: file.file_size,
+            ...(file.voice ? { message_type: "Voice" as const, json: file.voice } : {}),
+        } as OptimisticMessage)
+        changed = true
+    }
+    if (!changed) return state
+    return { ...state, byId }
+}
+
 /** Set the status (sending/failed) on a send's optimistic placeholders, in place. */
 export const setOptimisticStatus = (
     state: ChannelMessagesState,

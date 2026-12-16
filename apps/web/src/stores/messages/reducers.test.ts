@@ -8,6 +8,7 @@ import {
     patchMessage,
     removeMessage,
     upsertMessage,
+    retargetOptimisticFiles,
 } from "./reducers"
 import { ChannelMessagesState, MAX_WINDOW_SIZE, initialChannelState } from "./types"
 
@@ -252,5 +253,36 @@ describe("applyWindowRefresh", () => {
         const state = readyState([msg("a", 1), msg("b", 2)])
         expect(applyWindowRefresh(state, { messages: [msg("b", 2), msg("a", 1)] }, ids(state))).toBe(state)
         expect(applyWindowRefresh(state, { messages: [] }, ids(state))).toBe(state)
+    })
+})
+
+describe("retargetOptimisticFiles", () => {
+    it("points a sending voice note at the uploaded file", () => {
+        const sending = {
+            ...msg("local", 1, {
+                message_type: "Voice",
+                file: "blob:clip",
+                file_size: 4,
+                json: { duration: 2, waveform: [] },
+            }),
+            _status: "sending",
+            message_batch_id: "batch",
+        } as unknown as Message
+        const state = readyState([sending])
+        const next = retargetOptimisticFiles(state, "batch", [{
+            file_url: "/files/note.m4a",
+            file_size: 9,
+            voice: { duration: 2, waveform: [1] },
+        }])
+        const updated = next.byId.get("local")! as Message & { file?: string; file_size?: number }
+        expect(updated.file).toBe("/files/note.m4a")
+        expect(updated.file_size).toBe(9)
+        expect(updated.message_type).toBe("Voice")
+        expect(updated.json).toEqual({ duration: 2, waveform: [1] })
+    })
+
+    it("returns the same state when the batch has no sending note", () => {
+        const state = readyState([msg("a", 1)])
+        expect(retargetOptimisticFiles(state, "missing", [])).toBe(state)
     })
 })
