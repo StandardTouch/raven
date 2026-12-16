@@ -74,6 +74,9 @@ class TestAppPushSplit(IntegrationTestCase):
 		self.assertEqual(by_token["TOKEN-APP"]["data"]["push_title"], "Arya in #north")
 		self.assertEqual(by_token["TOKEN-APP"]["data"]["push_body"], "Winter is here")
 		self.assertEqual(by_token["TOKEN-APP"]["data"]["channel_id"], "north")
+		self.assertEqual(by_token["TOKEN-WEB"]["device_kind"], "web")
+		self.assertEqual(by_token["TOKEN-IOS"]["device_kind"], "mobile")
+		self.assertEqual(by_token["TOKEN-APP"]["device_kind"], "app")
 
 	def test_a_user_with_no_device_sends_nothing(self):
 		self.assertEqual(split_for_app([{**self.message(), "users": []}]), [])

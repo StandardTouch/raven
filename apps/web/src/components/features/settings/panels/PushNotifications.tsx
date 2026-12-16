@@ -6,7 +6,7 @@ import { ExternalLinkIcon, TriangleAlertIcon } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@components/ui/alert"
 import { Button } from "@components/ui/button"
 import { errorResponseToast } from "@components/ui/error-banner"
-import { DataField } from "@components/ui/form-elements"
+import { DataField, SmallTextField } from "@components/ui/form-elements"
 import { useRavenSettings } from "@hooks/fetchers/useRavenSettings"
 import type { RavenSettings } from "@raven/types/Raven/RavenSettings"
 import { AdminSettingsForm } from "./AdminSettingsForm"
@@ -130,6 +130,12 @@ const PushNotificationFields = () => {
                 isRequired
                 rules={{ required: _("Please add your Push Notification API Secret") }}
                 inputProps={{ type: "password", placeholder: "••••••••••••••••••••••••••••••••", ...NO_AUTOFILL }}
+            />
+            <SmallTextField
+                name="fcm_service_account"
+                label={_("Firebase Service Account")}
+                inputProps={{ placeholder: _("Paste the JSON key"), ...NO_AUTOFILL, rows: 4 }}
+                formDescription={_("Paste the service account JSON from the Firebase project your iOS and Android apps use. Those phones are notified with this key.")}
             />
 
             <ServiceActions />

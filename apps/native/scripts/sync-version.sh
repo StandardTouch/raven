@@ -1,30 +1,18 @@
 #!/usr/bin/env bash
-# Copies the app version from raven/__init__.py into every other place that holds it:
-# the iOS project, the Android build, and the package.json files. Change the version
-# in raven/__init__.py only; the release scripts run this before they build.
+# Copies the app version from raven/__init__.py into the package.json files.
+# The store versions stay in the native projects: iOS in the Xcode project,
+# Android in android/app/build.gradle.
 # `yarn native:version` from the repo root runs it on its own.
-# Build numbers are separate: testflight.sh bumps those.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 version=$(grep -m1 -oE '__version__ = "[^"]+"' ../../raven/__init__.py | cut -d'"' -f2)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "No x.y.z version found in raven/__init__.py." >&2; exit 1; }
 
-# macOS sed wants a backup suffix argument. GNU sed treats that argument as a filename.
-inplace() {
-	if sed --version >/dev/null 2>&1; then
-		sed -i -E "$@"
-	else
-		sed -i '' -E "$@"
-	fi
-}
-
-# The app target and the share extension each have several build configurations; all of them change.
-inplace "s/MARKETING_VERSION = [0-9.]+;/MARKETING_VERSION = $version;/g" ios/App/App.xcodeproj/project.pbxproj
-inplace "s/versionName \"[^\"]+\"/versionName \"$version\"/" android/app/build.gradle
+# macOS sed wants an empty backup suffix.
 # Only the top-level "version" key: it is the one indented by two spaces.
 for file in package.json ../../package.json; do
-	inplace "s/^  \"version\": \"[^\"]*\"/  \"version\": \"$version\"/" "$file"
+	sed -i '' -E "s/^  \"version\": \"[^\"]*\"/  \"version\": \"$version\"/" "$file"
 done
 
-echo "Version $version set for iOS, Android and package.json"
+echo "Version $version set for package.json"

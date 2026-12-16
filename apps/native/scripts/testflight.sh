@@ -8,21 +8,12 @@ PROJECT=ios/App/App.xcodeproj/project.pbxproj
 UPLOAD=1
 [[ "${1:-}" == "--no-upload" ]] && UPLOAD=0
 
-# The version comes from raven/__init__.py.
+# Store version and build number live in the Xcode project. This uploads that
+# build, then moves the number forward so the next upload is a new one.
 bash scripts/sync-version.sh
 
 current=$(grep -m1 -o 'CURRENT_PROJECT_VERSION = [0-9]*' "$PROJECT" | grep -o '[0-9]*$')
 version=$(grep -m1 -o 'MARKETING_VERSION = [0-9.]*' "$PROJECT" | grep -o '[0-9.]*$')
-if (( UPLOAD )); then
-	# App Store Connect refuses a build number it has seen; the app, the share extension and
-	# Android move together.
-	next=$((current + 1))
-	sed -i '' "s/CURRENT_PROJECT_VERSION = $current;/CURRENT_PROJECT_VERSION = $next;/" "$PROJECT"
-	sed -i '' "s/versionCode $current\$/versionCode $next/" android/app/build.gradle
-	echo "Build $current -> $next"
-else
-	next=$current
-fi
 
 # Machine-local files set aside for the build and put back on any exit: Vite reads .env*.local in
 # every mode, and the Capacitor override points the app at a local site.
@@ -54,9 +45,12 @@ rm -rf release
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
 	-destination 'generic/platform=iOS' -archivePath release/Raven.xcarchive \
 	-allowProvisioningUpdates -quiet archive
-echo "Archived $version build $next in release/Raven.xcarchive"
+echo "Archived $version build $current in release/Raven.xcarchive"
 
 (( UPLOAD )) || exit 0
 xcodebuild -exportArchive -archivePath release/Raven.xcarchive -exportPath release/upload \
 	-exportOptionsPlist ios/ExportOptions.plist -allowProvisioningUpdates -quiet
-echo "Uploaded $version build $next. It appears in App Store Connect after processing."
+# App Store Connect refuses a build number it has seen. The app and the extensions move together.
+next=$((current + 1))
+sed -i '' "s/CURRENT_PROJECT_VERSION = $current;/CURRENT_PROJECT_VERSION = $next;/" "$PROJECT"
+echo "Uploaded $version build $current. Next build number is $next."

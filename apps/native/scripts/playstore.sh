@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ -f android/keystore.properties ]] || { echo "android/keystore.properties is missing; the bundle would be unsigned." >&2; exit 1; }
 
-# The version comes from raven/__init__.py.
+# iOS and the packages follow raven/__init__.py. The Play version stays in build.gradle.
 bash scripts/sync-version.sh
 
 # Gradle's toolchain check wants JDK 21. Android Studio ships one.

@@ -18,7 +18,7 @@ cd apps/native && npx cap run android --target <serial or avd>
 cd apps/native/ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
   -destination id=<udid> -allowProvisioningUpdates build
 xcrun devicectl device install app --device <udid> <DerivedData>/Build/Products/Debug-iphoneos/App.app
-xcrun devicectl device process launch --device <udid> raven.thecommit.company
+xcrun devicectl device process launch --device <udid> com.raven.stouch
 ```
 
 Gates for the page: `cd apps/web && yarn tsc -b && yarn vitest run src/native`.
@@ -210,7 +210,7 @@ that is down.
 - Haptics, badge, drawer, theme: the existing hooks branch to the plugins.
 
 iOS share-in is the `RavenShare` extension target (`ios/App/RavenShare/`): it copies each
-shared item into the app group `group.raven.thecommit.company` and opens
+shared item into the app group `group.com.raven.stouch` and opens
 `raven://?title&description&type&url`, which `SceneDelegate.receiveShare` turns into
 send-intent's `sendIntentReceived` event. Both targets carry the app group entitlement;
 automatic signing registers it on the App IDs on first build.
@@ -328,7 +328,7 @@ the build number lives beside each.
 - Firebase config files present on the release machine (`google-services.json`,
   `GoogleService-Info.plist`); `capacitor.config.local.json` absent.
 - iOS: verify the archived `.ipa` entitlement `aps-environment=production`; Apple Push
-  capability on the App ID `raven.thecommit.company`; the `RavenShare` extension in the
+  capability on the App ID `com.raven.stouch`; the `RavenShare` extension in the
   archive with the app group on both targets.
 - Android: release keystore generated and referenced; no debug manifest overlay in the
   release APK (cleartext stays off).

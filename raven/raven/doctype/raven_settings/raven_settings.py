@@ -42,6 +42,7 @@ class RavenSettings(Document):
 		openai_compatible_api_key: DF.Password | None
 		openai_organisation_id: DF.Data | None
 		openai_project_id: DF.Data | None
+		fcm_service_account: DF.Password | None
 		push_notification_api_key: DF.Data | None
 		push_notification_api_secret: DF.Password | None
 		push_notification_server_url: DF.Data | None
@@ -78,6 +79,7 @@ class RavenSettings(Document):
 				frappe.throw(_("Please enter the Push Notification API Key"))
 			if not self.push_notification_api_secret:
 				frappe.throw(_("Please enter the Push Notification API Secret"))
+		self.validate_fcm_service_account()
 		if self.openai_organisation_id:
 			self.openai_organisation_id = self.openai_organisation_id.strip()
 
@@ -91,3 +93,14 @@ class RavenSettings(Document):
 				frappe.throw(_("Please add the Google Service Account JSON Key"))
 			if not self.google_processor_location:
 				frappe.throw(_("Please select the Google Processor Location"))
+
+	def validate_fcm_service_account(self):
+		"""A pasted key must be the Firebase JSON. An empty field leaves phones on Raven Cloud."""
+		from raven.fcm_push import account_from_json
+
+		raw = self.fcm_service_account or ""
+		# An unchanged password comes back masked. That is not a new key.
+		if not raw or set(raw) <= {"*"}:
+			return
+		if not account_from_json(raw):
+			frappe.throw(_("The Firebase service account must be the JSON key downloaded from Firebase."))

@@ -26,10 +26,12 @@ export const nativeMicError = (error: unknown): MicErrorKind => {
     return "unknown"
 }
 
-const clip = async (path: string): Promise<File | null> => {
+/** Reads the recorded file through the WebView's file route. */
+export const readVoiceFile = async (path: string): Promise<File | null> => {
     const { Capacitor } = await import("@capacitor/core")
     const response = await fetch(Capacitor.convertFileSrc(path))
-    if (!response.ok) return null
+    // Status 0 is a success here: Capacitor's iOS route answers audio without an HTTP status.
+    if (!response.ok && response.status !== 0) return null
     const blob = await response.blob()
     if (!blob.size) return null
     return new File([blob], voiceNoteFileName(new Date(), "m4a"), { type: blob.type || "audio/mp4" })
@@ -44,7 +46,7 @@ export const openNativeCapture = async (): Promise<NativeCapture> => {
         stop: async () => {
             const { path } = await plugin.stop()
             try {
-                return path ? await clip(path) : null
+                return path ? await readVoiceFile(path) : null
             } finally {
                 await plugin.remove().catch(() => { })
             }

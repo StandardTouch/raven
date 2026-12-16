@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 // Share extension: copies each item into the app group, then hands the list to the app as
 // raven://?title&description&type&url (SceneDelegate.receiveShare reads it).
 final class ShareViewController: UIViewController {
-    private let group = "group.raven.thecommit.company"
+    private let group = "group.com.raven.stouch"
     private var items: [[String: String]] = []
 
     override func viewDidLoad() {

@@ -46,6 +46,7 @@
   "push_notification_server_url",
   "push_notification_api_key",
   "push_notification_api_secret",
+  "fcm_service_account",
   "config",
   "vapid_public_key",
   "frappe_integrations_tab",
@@ -240,6 +241,15 @@
    "permlevel": 1
   },
   {
+   "depends_on": "eval: doc.push_notification_service == \"Raven\";",
+   "description": "JSON key from the Firebase project that minted the native app's tokens. When set, iOS and Android notifications are sent with this key.",
+   "fieldname": "fcm_service_account",
+   "fieldtype": "Password",
+   "label": "Firebase Service Account",
+   "length": 10000,
+   "permlevel": 1
+  },
+  {
    "fieldname": "config",
    "fieldtype": "Small Text",
    "hidden": 1,
@@ -343,7 +353,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-28 12:00:00.000000",
+ "modified": "2026-12-16 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Raven",
  "name": "Raven Settings",

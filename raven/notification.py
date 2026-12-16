@@ -255,12 +255,14 @@ def split_for_app(messages):
 		plain = {key: value for key, value in message.items() if key != "users"}
 		notification = message.get("notification") or {}
 		if kinds["web"]:
-			split.append({**plain, "tokens": kinds["web"]})
+			split.append({**plain, "tokens": kinds["web"], "device_kind": "web"})
 		if kinds["mobile"]:
 			titled = {**notification, "title": with_site(notification.get("title", ""))}
-			split.append({**plain, "tokens": kinds["mobile"], "notification": titled})
+			split.append(
+				{**plain, "tokens": kinds["mobile"], "notification": titled, "device_kind": "mobile"}
+			)
 		if kinds["app"]:
-			split.append(app_push(plain, notification, kinds["app"]))
+			split.append({**app_push(plain, notification, kinds["app"]), "device_kind": "app"})
 	return split
 
 
@@ -308,31 +310,29 @@ def device_kind(row):
 
 
 def make_post_call_for_notification(messages, raven_settings):
-	"""
-	Make a post call to the push notification server to send the notification
-	"""
-	# instead of using the frappe client, we will use the requests library to make the post call
-	# reason: FrappeClient's post_api method sends data in params which is not ideal for large payloads(Proxy returns JSON Decode errors as the URL is too long)
-	# and post_request method uses "cmd" based key in it's payload which is weird semantically
-
-	api_key = raven_settings.push_notification_api_key
-	api_secret = raven_settings.get_password("push_notification_api_secret")
-
-	# The token endpoint, not the user one: only this site knows which device is the app.
-	url = (
-		f"{raven_settings.push_notification_server_url}/api/method/raven_cloud.api.notification.send"
-	)
+	"""Send the app through its Firebase project, and browsers through Raven Cloud."""
+	from raven.fcm_push import all_for_relay, messages_for_relay, send_native
 
 	split = split_for_app(messages)
 	if not split:
 		return
+	# A saved key means the native tokens belong to that project, not Raven Cloud's.
+	sent_with_firebase = send_native(raven_settings, split)
+	pending = messages_for_relay(split) if sent_with_firebase else all_for_relay(split)
+	if pending:
+		post_to_raven_cloud(pending, raven_settings)
 
+
+def post_to_raven_cloud(messages, raven_settings):
+	"""Raven Cloud's token endpoint: only this site knows which device is the app."""
+	server = raven_settings.push_notification_server_url
+	url = f"{server}/api/method/raven_cloud.api.notification.send"
 	make_api_call(
 		url=url,
-		api_key=api_key,
-		api_secret=api_secret,
+		api_key=raven_settings.push_notification_api_key,
+		api_secret=raven_settings.get_password("push_notification_api_secret"),
 		method="POST",
-		params={"messages": json.dumps(split), "site_name": get_site_name()},
+		params={"messages": json.dumps(messages), "site_name": get_site_name()},
 	)
 
 

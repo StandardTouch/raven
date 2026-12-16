@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// Avatars the notification extension has fetched, in the group container both it and the app
 /// can read. The same few people send most messages, so each avatar is fetched once.
 enum AvatarStore {
-    private static let group = "group.raven.thecommit.company"
+    private static let group = "group.com.raven.stouch"
     // Hundreds of faces, so most pushes take their avatar from disk instead of the network.
     private static let budget = 8 * 1024 * 1024
 

@@ -104,7 +104,7 @@ public class RavenShellPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func setSiteCount(_ call: CAPPluginCall) {
         // The notification extension reads this: it names the site only when several are signed in.
-        UserDefaults(suiteName: "group.raven.thecommit.company")?.set(call.getInt("count") ?? 0, forKey: "siteCount")
+        UserDefaults(suiteName: "group.com.raven.stouch")?.set(call.getInt("count") ?? 0, forKey: "siteCount")
         call.resolve()
     }
 

@@ -20,7 +20,7 @@ final class NotificationService: UNNotificationServiceExtension {
     // The site, named under the sender when this device has more than one to tell apart.
     private var site: String?
     private var manySites: Bool {
-        (UserDefaults(suiteName: "group.raven.thecommit.company")?.integer(forKey: "siteCount") ?? 0) > 1
+        (UserDefaults(suiteName: "group.com.raven.stouch")?.integer(forKey: "siteCount") ?? 0) > 1
     }
     private var deliver: ((UNNotificationContent) -> Void)?
     private var content: UNMutableNotificationContent?

@@ -60,6 +60,8 @@ export interface RavenSettings{
 	push_notification_api_key?: string
 	/**	Push Notification API Secret : Password	*/
 	push_notification_api_secret?: string
+	/**	Firebase Service Account : Password - JSON key from the Firebase project that minted the native app's tokens	*/
+	fcm_service_account?: string
 	/**	Config : Small Text	*/
 	config?: string
 	/**	VAPID Public Key : Data	*/
