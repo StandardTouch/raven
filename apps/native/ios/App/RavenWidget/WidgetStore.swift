@@ -72,6 +72,7 @@ enum WidgetStore {
         var path = url.path
         if path == prefix { return "/" }
         if path.hasPrefix(prefix + "/") { path = String(path.dropFirst(prefix.count)) }
+        if path.count > 1 && path.hasSuffix("/") { path.removeLast() }
         return path.isEmpty ? "/" : path
     }
 

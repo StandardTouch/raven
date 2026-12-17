@@ -19,6 +19,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Locale;
+import raven.thecommit.company.widget.WidgetStore;
 
 /**
  * Shell plugin for the bundled Raven page (contract: apps/web/src/native/shell.ts):
@@ -45,9 +46,10 @@ public class RavenShellPlugin extends Plugin {
         call.resolve();
     }
 
-    // iOS widgets read this. Android has no widget, so the snapshot is unused.
+    // The page's unread list. A push updates the same store while the app is away.
     @PluginMethod
     public void setWidget(PluginCall call) {
+        WidgetStore.replace(getContext(), call.getString("snapshot"));
         call.resolve();
     }
 

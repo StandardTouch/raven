@@ -5,4 +5,22 @@
     <string name="package_name">com.raven.stouch</string>
     <string name="custom_url_scheme">com.raven.stouch</string>
     <string name="messages_channel">Messages</string>
+    <string name="widget_unread">Unread</string>
+    <string name="widget_unread_description">Unread conversations, and the latest message.</string>
+    <string name="widget_unread_label">unread</string>
+    <string name="widget_latest">Latest</string>
+    <string name="widget_latest_description">The newest message.</string>
+    <string name="widget_conversation">Conversation</string>
+    <string name="widget_conversation_description">One conversation, with its last message.</string>
+    <string name="widget_appearance">Appearance</string>
+    <string name="widget_system">System</string>
+    <string name="widget_light">Light</string>
+    <string name="widget_dark">Dark</string>
+    <string name="widget_caught_up">You\'re caught up</string>
+    <string name="widget_caught_up_short">Caught up</string>
+    <string name="widget_choose">Choose a conversation</string>
+    <string name="widget_choose_hint">Open Raven, then edit this widget to pick a conversation.</string>
+    <string name="widget_empty_picker">Open Raven once so conversations can be chosen.</string>
+    <string name="widget_message">Message</string>
+    <string name="widget_save">Save</string>
 </resources>

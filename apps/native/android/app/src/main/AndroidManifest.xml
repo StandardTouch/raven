@@ -34,6 +34,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="com.raven.stouch" android:host="oauth" />
             </intent-filter>
+            <!-- Widget tap. Not browsable: a web page cannot open it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="raven" android:host="open" />
+            </intent-filter>
             <!-- OS share sheet. singleTask: a warm share arrives as onNewIntent, read by RavenShellPlugin. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -61,6 +67,52 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="raven_messages" />
 
         <!-- The app's own service takes every push: one with no title reaches the app itself. -->
+        <activity
+            android:name=".widget.WidgetConfigureActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/AppTheme" />
+        <activity-alias
+            android:name=".widget.UnreadConfigure"
+            android:exported="true"
+            android:targetActivity=".widget.WidgetConfigureActivity" />
+        <activity-alias
+            android:name=".widget.LatestConfigure"
+            android:exported="true"
+            android:targetActivity=".widget.WidgetConfigureActivity" />
+        <activity-alias
+            android:name=".widget.ConversationConfigure"
+            android:exported="true"
+            android:targetActivity=".widget.WidgetConfigureActivity" />
+
+        <receiver
+            android:name=".widget.UnreadWidget"
+            android:exported="true"
+            android:label="@string/widget_unread">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_unread" />
+        </receiver>
+        <receiver
+            android:name=".widget.LatestWidget"
+            android:exported="true"
+            android:label="@string/widget_latest">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_latest" />
+        </receiver>
+        <receiver
+            android:name=".widget.ConversationWidget"
+            android:exported="true"
+            android:label="@string/widget_conversation">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_conversation" />
+        </receiver>
+
         <service android:name=".RavenNotificationService" android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

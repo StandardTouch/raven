@@ -18,6 +18,7 @@ import androidx.webkit.WebViewFeature;
 import java.util.Collections;
 import java.util.Locale;
 import com.getcapacitor.BridgeActivity;
+import raven.thecommit.company.widget.WidgetStore;
 import com.getcapacitor.BridgeWebViewClient;
 
 public class MainActivity extends BridgeActivity {
@@ -38,7 +39,7 @@ public class MainActivity extends BridgeActivity {
         // again; drop it, or the share or tap the user already acted on replays.
         Intent launch = getIntent();
         boolean fromHistory = launch != null && (launch.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        boolean replayable = RavenShellPlugin.isShare(launch) || (launch != null && launch.hasExtra("google.message_id"));
+        boolean replayable = RavenShellPlugin.isShare(launch) || (launch != null && launch.hasExtra("google.message_id")) || WidgetStore.isOpen(launch);
         if (replayable && (savedInstanceState != null || fromHistory)) setIntent(new Intent());
         super.onCreate(savedInstanceState);
         serveMediaProxy();

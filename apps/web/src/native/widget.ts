@@ -69,16 +69,24 @@ export const widgetPath = (url: string): string | null => {
     return path
 }
 
-/** A widget tap opens its conversation. Cold start is also delivered here. */
-export const subscribeWidgetTaps = (open: (path: string) => void): (() => void) =>
-    listenNative(async () => (await import("@capacitor/app")).App.addListener("appUrlOpen", ({ url }) => {
-        const path = widgetPath(url)
-        if (path) open(path)
+const openWidget = (url: string, open: (path: string) => void) => {
+    const path = widgetPath(url)
+    if (path && path !== window.location.pathname) open(path)
+}
+
+/** A widget tap opens its conversation. A cold start is the launch URL; a warm one is appUrlOpen. */
+export const subscribeWidgetTaps = (open: (path: string) => void): (() => void) => {
+    void import("@capacitor/app").then(({ App }) => App.getLaunchUrl()).then((launch) => {
+        if (launch?.url) openWidget(launch.url, open)
+    }).catch(() => { })
+    return listenNative(async () => (await import("@capacitor/app")).App.addListener("appUrlOpen", ({ url }) => {
+        openWidget(url, open)
     }))
+}
 
 let sent = ""
 
-/** Writes the current unread list for the iOS widgets. Skips a repeat of the same list. */
+/** Writes the current unread list for the home-screen widgets. Skips a repeat of the same list. */
 export const syncWidget = () => {
     if (!import.meta.env.VITE_NATIVE || !channelStore.isLoaded()) return
     const names = new Map([...usersStore.getSnapshot()].map(([id, user]) => [id, user.full_name || user.name]))

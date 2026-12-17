@@ -1,6 +1,7 @@
 package raven.thecommit.company;
 
 import com.getcapacitor.JSObject;
+import raven.thecommit.company.widget.WidgetStore;
 import com.google.firebase.messaging.RemoteMessage;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.MessagingService;
 import java.util.Map;
@@ -16,6 +17,7 @@ public class RavenNotificationService extends MessagingService {
     public void onMessageReceived(RemoteMessage message) {
         super.onMessageReceived(message);
         Map<String, String> data = message.getData();
+        WidgetStore.recordPush(this, data);
         String title = data.get("push_title");
         if (title == null || title.isEmpty() || RavenApplication.pageHandlesNotifications()) return;
         JSObject options = new JSObject();
