@@ -1,6 +1,7 @@
 import AuthenticationServices
 import Foundation
 import Capacitor
+import WidgetKit
 
 /// Shell plugin for the bundled Raven page (contract: packages/lib/utils/ravenShell.ts):
 /// foreground notifications for other saved sites. Share intents come from send-intent's
@@ -17,6 +18,7 @@ public class RavenShellPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "authorize", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "watchNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setSiteCount", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setWidget", returnType: CAPPluginReturnPromise),
     ]
 
     // Held for the sheet's lifetime: a released session closes itself.
@@ -99,6 +101,16 @@ public class RavenShellPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func clearShareIntent(_ call: CAPPluginCall) {
         // send-intent marks a delivered share as processed itself.
+        call.resolve()
+    }
+
+    @objc func setWidget(_ call: CAPPluginCall) {
+        // The page sends the unread list as JSON. A push updates the same store on its own.
+        if let raw = call.getString("snapshot"), let data = raw.data(using: .utf8),
+           let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data) {
+            WidgetStore.replace(snapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
         call.resolve()
     }
 

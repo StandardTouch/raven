@@ -45,6 +45,12 @@ public class RavenShellPlugin extends Plugin {
         call.resolve();
     }
 
+    // iOS widgets read this. Android has no widget, so the snapshot is unused.
+    @PluginMethod
+    public void setWidget(PluginCall call) {
+        call.resolve();
+    }
+
     // Until the page says it is listening, a push is drawn here: the seconds before it loads
     // would otherwise pass with nothing shown.
     @PluginMethod

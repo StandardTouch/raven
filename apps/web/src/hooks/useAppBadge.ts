@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { channelUnreadStore } from "@stores/unread/store"
 import { channelStore } from "@stores/channels/store"
 import { unreadThreadsStore } from "@stores/threads/unreadStore"
+import { syncWidget } from "../native/widget"
 
 /**
  * Mirrors the unread total onto the app icon via the Badging API — iOS 16.4+
@@ -36,6 +37,7 @@ export const useAppBadge = () => {
                 .filter((channel) => !channel.muted)
                 .reduce((total, channel) => total + (channelUnreadStore.getState(channel.name).count > 0 ? 1 : 0), 0)
             const total = conversations + unreadThreadsStore.getCount()
+            syncWidget()
             if (!force && total === lastApplied) return
             lastApplied = total
             // WebView has no Badging API; the plugin sets the icon badge. The constant in this

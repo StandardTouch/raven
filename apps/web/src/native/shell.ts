@@ -18,6 +18,8 @@ export type RavenShellPlugin = {
     watchNotifications(options: { watching: boolean }): Promise<void>
     /** iOS: how many sites are signed in, which decides whether a notification names the site. */
     setSiteCount(options: { count: number }): Promise<void>
+    /** iOS: the widget snapshot (unread conversations). No-op on Android. */
+    setWidget(options: { snapshot: string }): Promise<void>
     /** Post a notification for another site; its tap reports through FirebaseMessaging like a push. */
     showNotification(options: { title?: string; body?: string; site?: string; image?: string; tag?: string; data: Record<string, string> }): Promise<void>
     /** Android: play a haptic kind as the system's own effect. iOS uses @capacitor/haptics. */

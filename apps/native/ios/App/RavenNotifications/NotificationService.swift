@@ -1,5 +1,6 @@
 import Intents
 import UserNotifications
+import WidgetKit
 
 /// Dresses a push before iOS shows it: it becomes a message from a person, with their face,
 /// their name and the conversation it belongs to (contract: raven/notification.py). It runs only
@@ -134,10 +135,24 @@ final class NotificationService: UNNotificationServiceExtension {
         let body: () -> Void = {
             guard let deliver = self.deliver, let content = self.content else { return }
             self.deliver = nil
+            self.remember(content)
             deliver(self.asMessage(content, face: face))
         }
         // The face arriving calls this on the queue already; the timeout calls it from elsewhere.
         if DispatchQueue.getSpecific(key: Self.onQueue) == true { body() } else { queue.sync(execute: body) }
+    }
+
+    /// The widget reads this the next time it draws. A new conversation raises the count.
+    private func remember(_ content: UNMutableNotificationContent) {
+        let info = content.userInfo
+        let body = (info["content"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? content.body
+        WidgetStore.record(
+            id: (info["channel_id"] as? String) ?? "",
+            title: content.title,
+            body: body,
+            path: WidgetStore.appPath(info["message_url"] as? String)
+        )
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// The site's hostname, which is the name it puts on a title it words itself.

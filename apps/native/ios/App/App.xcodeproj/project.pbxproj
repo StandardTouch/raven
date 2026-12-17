@@ -30,6 +30,14 @@
 		C3D4E5F60718293A4B5C6D7E /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = B2C3D4E5F60718293A4B5C6D /* SocketIO */; };
 		E5F60718293A4B5C6D7E8F90 /* RavenSocketPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F60718293A4B5C6D7E8F /* RavenSocketPlugin.swift */; };
 		F83F3B7E0B443CEF6CAE4432 /* RavenMediaHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E787D73202C6E31F48EFD17 /* RavenMediaHandler.swift */; };
+		C0FFEE000000000000000001 /* WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000009 /* WidgetStore.swift */; };
+		C0FFEE000000000000000002 /* WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000009 /* WidgetStore.swift */; };
+		C0FFEE000000000000000003 /* WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000009 /* WidgetStore.swift */; };
+		C0FFEE000000000000000004 /* RavenWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000A /* RavenWidgets.swift */; };
+		C0FFEE000000000000000005 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000B /* WidgetViews.swift */; };
+		C0FFEE000000000000000006 /* WidgetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000C /* WidgetTheme.swift */; };
+		C0FFEE000000000000000007 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE00000000000000000D /* WidgetIntents.swift */; };
+		C0FFEE000000000000000008 /* RavenWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000010 /* RavenWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +55,13 @@
 			remoteGlobalIDString = AB00000000000000000000AC;
 			remoteInfo = RavenNotifications;
 		};
+		C0FFEE000000000000000011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0FFEE000000000000000013;
+			remoteInfo = RavenWidgets;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -58,6 +73,7 @@
 			files = (
 				AB0000000000000000000002 /* RavenShare.appex in Embed Foundation Extensions */,
 				AB00000000000000000000A2 /* RavenNotifications.appex in Embed Foundation Extensions */,
+				C0FFEE000000000000000008 /* RavenWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -94,6 +110,14 @@
 		D3CE359CD698AE8B40DDBE8B /* RavenMediaPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenMediaPlugin.swift; sourceTree = "<group>"; };
 		D4E5F60718293A4B5C6D7E8F /* RavenSocketPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenSocketPlugin.swift; sourceTree = "<group>"; };
 		F597C2697DD20BCEBBA0C09F /* RavenBridgeViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RavenBridgeViewController.swift; sourceTree = "<group>"; };
+		C0FFEE000000000000000009 /* WidgetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetStore.swift; sourceTree = "<group>"; };
+		C0FFEE00000000000000000A /* RavenWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RavenWidgets.swift; sourceTree = "<group>"; };
+		C0FFEE00000000000000000B /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
+		C0FFEE00000000000000000C /* WidgetTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTheme.swift; sourceTree = "<group>"; };
+		C0FFEE00000000000000000D /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
+		C0FFEE00000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C0FFEE00000000000000000F /* RavenWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RavenWidget.entitlements; sourceTree = "<group>"; };
+		C0FFEE000000000000000010 /* RavenWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RavenWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +144,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0FFEE000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -130,6 +161,7 @@
 				504EC3061FED79650016851F /* App */,
 				AB0000000000000000000007 /* RavenShare */,
 				AB00000000000000000000A7 /* RavenNotifications */,
+				C0FFEE000000000000000017 /* RavenWidget */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -140,6 +172,7 @@
 				504EC3041FED79650016851F /* App.app */,
 				AB0000000000000000000006 /* RavenShare.appex */,
 				AB00000000000000000000A6 /* RavenNotifications.appex */,
+				C0FFEE000000000000000010 /* RavenWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -190,6 +223,20 @@
 			path = RavenNotifications;
 			sourceTree = "<group>";
 		};
+		C0FFEE000000000000000017 /* RavenWidget */ = {
+			isa = PBXGroup;
+			children = (
+				C0FFEE000000000000000009 /* WidgetStore.swift */,
+				C0FFEE00000000000000000A /* RavenWidgets.swift */,
+				C0FFEE00000000000000000B /* WidgetViews.swift */,
+				C0FFEE00000000000000000C /* WidgetTheme.swift */,
+				C0FFEE00000000000000000D /* WidgetIntents.swift */,
+				C0FFEE00000000000000000E /* Info.plist */,
+				C0FFEE00000000000000000F /* RavenWidget.entitlements */,
+			);
+			path = RavenWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -207,6 +254,7 @@
 			dependencies = (
 				AB000000000000000000000E /* PBXTargetDependency */,
 				AB00000000000000000000AA /* PBXTargetDependency */,
+				C0FFEE000000000000000012 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -251,6 +299,23 @@
 			productReference = AB00000000000000000000A6 /* RavenNotifications.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C0FFEE000000000000000013 /* RavenWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FFEE00000000000000001A /* Build configuration list for PBXNativeTarget "RavenWidgets" */;
+			buildPhases = (
+				C0FFEE000000000000000014 /* Sources */,
+				C0FFEE000000000000000015 /* Frameworks */,
+				C0FFEE000000000000000016 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RavenWidgets;
+			productName = RavenWidgets;
+			productReference = C0FFEE000000000000000010 /* RavenWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -271,6 +336,10 @@
 						ProvisioningStyle = Automatic;
 					};
 					AB00000000000000000000AC = {
+						CreatedOnToolsVersion = 26.6;
+						ProvisioningStyle = Automatic;
+					};
+					C0FFEE000000000000000013 = {
 						CreatedOnToolsVersion = 26.6;
 						ProvisioningStyle = Automatic;
 					};
@@ -296,6 +365,7 @@
 				504EC3031FED79650016851F /* App */,
 				AB000000000000000000000C /* RavenShare */,
 				AB00000000000000000000AC /* RavenNotifications */,
+				C0FFEE000000000000000013 /* RavenWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -329,6 +399,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0FFEE000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -345,6 +422,7 @@
 				49E7D96627FA898ADC661352 /* RavenMediaPlugin.swift in Sources */,
 				F83F3B7E0B443CEF6CAE4432 /* RavenMediaHandler.swift in Sources */,
 				C1D2E3F405162738495A6B7C /* RavenVoicePlugin.swift in Sources */,
+				C0FFEE000000000000000001 /* WidgetStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -362,6 +440,19 @@
 			files = (
 				AB00000000000000000000A1 /* NotificationService.swift in Sources */,
 				AB00000000000000000000A8 /* AvatarStore.swift in Sources */,
+				C0FFEE000000000000000002 /* WidgetStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0FFEE000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0FFEE000000000000000003 /* WidgetStore.swift in Sources */,
+				C0FFEE000000000000000004 /* RavenWidgets.swift in Sources */,
+				C0FFEE000000000000000005 /* WidgetViews.swift in Sources */,
+				C0FFEE000000000000000006 /* WidgetTheme.swift in Sources */,
+				C0FFEE000000000000000007 /* WidgetIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -377,6 +468,11 @@
 			isa = PBXTargetDependency;
 			target = AB00000000000000000000AC /* RavenNotifications */;
 			targetProxy = AB00000000000000000000AB /* PBXContainerItemProxy */;
+		};
+		C0FFEE000000000000000012 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0FFEE000000000000000013 /* RavenWidgets */;
+			targetProxy = C0FFEE000000000000000011 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -537,7 +633,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -560,7 +656,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -583,7 +679,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch.RavenShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -606,7 +702,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch.RavenShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -629,7 +725,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch.RavenNotifications;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -652,8 +748,54 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch.RavenNotifications;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C0FFEE000000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RavenWidget/RavenWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RavenWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch.RavenWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C0FFEE000000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RavenWidget/RavenWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RavenWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.raven.stouch.RavenWidgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
@@ -696,6 +838,15 @@
 			buildConfigurations = (
 				AB00000000000000000000B1 /* Debug */,
 				AB00000000000000000000B2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0FFEE00000000000000001A /* Build configuration list for PBXNativeTarget "RavenWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0FFEE000000000000000018 /* Debug */,
+				C0FFEE000000000000000019 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
